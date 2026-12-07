@@ -59,16 +59,16 @@ class ReprTest(unittest.TestCase):
 
     def test_move_repr_look_good(self):
         m = self.assertMove
-        m(1, 0, '<road|west|upward moves to "YOU\'RE AT HILL IN ROAD.">')
+        m(1, 0, '<road|west|upward moves to 2 "YOU\'RE AT HILL IN ROAD.">')
         m(108, 0, '<east|north|south|ne|se|sw|nw|upward|d 95% of the time'
           ' prints \'YOU HAVE CRAWLED AROUND IN SOME LITTLE HOLES AND WOUND'
           ' UP BACK IN THE\\nMAIN PASSAGE.\\n\'>')
-        m(61, 2, '<south if not a dwarf moves to \'YOU ARE IN A MAZE OF\'>')
+        m(61, 2, "<south if not a dwarf moves to 107 'YOU ARE IN A MAZE OF'>")
         m(15, 3, '<upward|pit|steps|dome|passage|east if carrying 50 moves'
-          ' to \'THE DOME IS UNCLIMBA\'>')
-        m(19, 6, '<sw if carrying or in room with 11 moves to '
-          '"YOU CAN\'T GET BY THE">')
-        m(17, 2, '<forward if prop 12 != 1 moves to "YOU DIDN\'T MAKE IT.">')
+          ' to 22 \'THE DOME IS UNCLIMBA\'>')
+        m(19, 6, '<sw if carrying or in room with 11 moves to'
+          ' 32 "YOU CAN\'T GET BY THE">')
+        m(17, 2, '<forward if prop 12 != 1 moves to 21 "YOU DIDN\'T MAKE IT.">')
 
     def test_move_repr_works_on_all_moves(self):
         for room in self.data.rooms.values():

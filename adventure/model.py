@@ -30,8 +30,9 @@ class Move(object):
             condition = ' if prop %d != %d' % self.condition[1:]
 
         if isinstance(self.action, Room):
-            action = 'moves to %r' % (self.action.short_description
-                or self.action.long_description[:20]).strip()
+            room = self.action
+            text = room.short_description or room.long_description[:20]
+            action = 'moves to %d %r' % (room.n, text.strip())
         elif isinstance(self.action, Message):
             action = 'prints %r' % self.action.text
         else:
