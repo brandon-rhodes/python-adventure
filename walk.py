@@ -44,13 +44,11 @@ def main(argv):
         example = next(examples)
         step()
 
-    # Now that a game object exists, add instrumentation.
+    # Now that a game object exists, prepare some instrumentation.
 
-    game = getattr(adventure, '_game', None)
-
-    rg = game.random_generator
-    original_random = rg.random
-    original_choice = rg.choice
+    # rg = game.random_generator
+    # original_random = rg.random
+    # original_choice = rg.choice
     outputs = []
 
     def random():
@@ -62,12 +60,19 @@ def main(argv):
         outputs.append(f'-> choice')
         return original_choice(seq)
 
-    rg.random = random
-    rg.choice = choice
-
     # Run the rest of the game.
 
     for example in examples:
+        # Double-check that the game is instrumented; this gets undone
+        # every time the game is reloaded from a save file.
+        game = adventure._game
+        rg = game.random_generator
+        if rg.random is not random:
+            original_random = rg.random
+            original_choice = rg.choice
+            rg.random = random
+            rg.choice = choice
+
         # Report on internal state.
         print()
         if outputs:
