@@ -30,22 +30,55 @@ def main(argv):
         docstring=None,
     )
 
-    for i, example in enumerate(examples):
+    examples = iter(examples)
+
+    # Run the first few examples, waiting for the game to start.
+
+    def step():
+        # Swap in one example at a time, while keeping doctest
+        # interpreter state intact with `clear_globs=False`.
+        test.examples = [example]
+        result = runner.run(test, clear_globs=False)
+
+    while getattr(adventure, '_game', None) is None:
+        example = next(examples)
+        step()
+
+    # Now that a game object exists, add instrumentation.
+
+    game = getattr(adventure, '_game', None)
+
+    rg = game.random_generator
+    original_random = rg.random
+    original_choice = rg.choice
+    outputs = []
+
+    def random():
+        r = original_random()
+        outputs.append(f'-> {r!r}')
+        return r
+
+    def choice(seq):
+        outputs.append(f'-> choice')
+        return original_choice(seq)
+
+    rg.random = random
+    rg.choice = choice
+
+    # Run the rest of the game.
+
+    for example in examples:
         # Report on internal state.
         print()
-        game = getattr(adventure, '_game', None)
-        if game is None:
-            print('No _game defined yet')
-        else:
-            state = game.random_generator.getstate()
-            print('Seed:', state[0], sum(state[1]), state[2])
+        if outputs:
+            print('\n'.join(outputs))
+            del outputs[:]
+        state = game.random_generator.getstate()
+        print('Seed:', state[0], sum(state[1]), state[2])
         print()
 
-        # Swap in one example at a time.
-        test.examples = [example]
-
-        # Keep state intact with `clear_globs=False`.
-        result = runner.run(test, clear_globs=False)
+        # Run the example.
+        step()
 
 if __name__ == '__main__':
     main(sys.argv[1:])
