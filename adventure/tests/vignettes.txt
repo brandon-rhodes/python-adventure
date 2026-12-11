@@ -596,6 +596,42 @@ I DON'T UNDERSTAND THAT!
 WHAT?
 <BLANKLINE>
 
+-------------
+Random Motion
+-------------
+
+Some motions only succeed if a random number is high enough.
+
+For example, the `advent.dat` movement entries for location 66 make the
+verb 50 ‘NW’ trigger a message half the time, but actual motion the
+other half of the time (because the entry for verb 50, failing its
+random roll, falls through to the movement result beneath it).
+
+>>> restart(room=66, randoms=[1, 0.49, 1])
+>>> look
+YOU ARE IN A ROOM WHOSE WALLS RESEMBLE SWISS CHEESE.  OBVIOUS PASSAGES
+GO WEST, EAST, NE, AND NW.  PART OF THE ROOM IS OCCUPIED BY A LARGE
+BEDROCK BLOCK.
+<BLANKLINE>
+>>> nw
+YOU HAVE CRAWLED AROUND IN SOME LITTLE HOLES AND WOUND UP BACK IN THE
+MAIN PASSAGE.
+<BLANKLINE>
+YOU'RE IN SWISS CHEESE ROOM.
+<BLANKLINE>
+
+>>> restart(room=66, randoms=[1, 0.51, 1])
+>>> look
+YOU ARE IN A ROOM WHOSE WALLS RESEMBLE SWISS CHEESE.  OBVIOUS PASSAGES
+GO WEST, EAST, NE, AND NW.  PART OF THE ROOM IS OCCUPIED BY A LARGE
+BEDROCK BLOCK.
+<BLANKLINE>
+>>> nw
+YOU'RE IN ORIENTAL ROOM.
+<BLANKLINE>
+THERE IS A DELICATE, PRECIOUS, MING VASE HERE!
+<BLANKLINE>
+
 ---------------
 Special motions
 ---------------

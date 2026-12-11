@@ -688,78 +688,99 @@ class Game(Data):
 
         self.oldloc2, self.oldloc = self.oldloc, self.loc
 
-        for move in self.loc.travel_table:
-            if move.is_forced or word in move.verbs:
-                c = move.condition
+        def matching_moves():
+            moves = iter(self.loc.travel_table)
+            for move in moves:
+                is_match = move.is_forced or (word in move.verbs)
+                if is_match:
+                    break
+            else:
+                return
+            yield move
+            for another in moves:
+                # TODO: this check never seems to matter; does it really
+                # reflect what happened in the FORTRAN?  Investigate.
+                too_similar = (
+                    another.action == move.action
+                    and another.condition == move.condition
+                )
+                if not too_similar:
+                    move = another
+                    yield move
 
-                if c[0] is None or c[0] == 'not_dwarf':
-                    allowed = True
-                elif c[0] == '%':
-                    allowed = 100 * self.random() < c[1]
-                elif c[0] == 'carrying':
-                    allowed = self.objects[c[1]].is_toting
-                elif c[0] == 'carrying_or_in_room_with':
-                    allowed = self.is_here(self.objects[c[1]])
-                elif c[0] == 'prop!=':
-                    allowed = self.objects[c[1]].prop != c[2]
+        for move in matching_moves():
 
-                if not allowed:
-                    continue
+            c = move.condition
 
-                if isinstance(move.action, Room):
-                    self.move_to(move.action)
-                    return
+            if c[0] is None or c[0] == 'not_dwarf':
+                allowed = True
+            elif c[0] == '%':
+                percent = 100 * self.random()
+                allowed = percent < c[1]
+            elif c[0] == 'carrying':
+                allowed = self.objects[c[1]].is_toting
+            elif c[0] == 'carrying_or_in_room_with':
+                allowed = self.is_here(self.objects[c[1]])
+            elif c[0] == 'prop!=':
+                allowed = self.objects[c[1]].prop != c[2]
 
-                elif isinstance(move.action, Message):
-                    self.write(move.action)
+            if not allowed:
+                continue
+
+            if isinstance(move.action, Room):
+                self.move_to(move.action)
+                return
+
+            elif isinstance(move.action, Message):
+                self.write(move.action)
+                self.move_to()
+                return
+
+            elif move.action == 301:  #30100
+                inv = self.inventory
+                if len(inv) != 0 and inv != [ self.emerald ]:
+                    self.write_message(117)
+                    self.move_to()
+                elif self.loc.n == 100:
+                    self.move_to(self.rooms[99])
+                else:
+                    self.move_to(self.rooms[100])
+                return
+
+            elif move.action == 302:  #30200
+                self.emerald.drop(self.loc)
+                self.do_motion(word)
+                return
+
+            elif move.action == 303:  #30300
+                troll, troll2 = self.troll, self.troll2
+                if troll.prop == 1:
+                    self.write(troll.messages[1])
+                    troll.prop = 0
+                    troll.rooms = list(troll.starting_rooms)
+                    troll2.destroy()
                     self.move_to()
                     return
-
-                elif move.action == 301:  #30100
-                    inv = self.inventory
-                    if len(inv) != 0 and inv != [ self.emerald ]:
-                        self.write_message(117)
-                        self.move_to()
-                    elif self.loc.n == 100:
-                        self.move_to(self.rooms[99])
-                    else:
-                        self.move_to(self.rooms[100])
-                    return
-
-                elif move.action == 302:  #30200
-                    self.emerald.drop(self.loc)
-                    self.do_motion(word)
-                    return
-
-                elif move.action == 303:  #30300
-                    troll, troll2 = self.troll, self.troll2
-                    if troll.prop == 1:
-                        self.write(troll.messages[1])
-                        troll.prop = 0
-                        troll.rooms = list(troll.starting_rooms)
-                        troll2.destroy()
+                else:
+                    places = list(troll.starting_rooms)
+                    places.remove(self.loc)
+                    self.loc = places[0]  # "the other side of the bridge"
+                    if troll.prop == 0:
+                        troll.prop = 1
+                    if not self.bear.is_toting:
                         self.move_to()
                         return
-                    else:
-                        places = list(troll.starting_rooms)
-                        places.remove(self.loc)
-                        self.loc = places[0]  # "the other side of the bridge"
-                        if troll.prop == 0:
-                            troll.prop = 1
-                        if not self.bear.is_toting:
-                            self.move_to()
-                            return
-                        self.write_message(162)
-                        self.chasm.prop = 1
-                        troll.prop = 2
-                        self.bear.drop(self.loc)
-                        self.bear.is_fixed = True
-                        self.bear.prop = 3
-                        if self.spices.prop < 0:
-                            self.impossible_treasures += 1
-                        self.oldloc2 = self.loc  # refuse to strand belongings
-                        self.die()
-                        return
+                    self.write_message(162)
+                    self.chasm.prop = 1
+                    troll.prop = 2
+                    self.bear.drop(self.loc)
+                    self.bear.is_fixed = True
+                    self.bear.prop = 3
+                    if self.spices.prop < 0:
+                        self.impossible_treasures += 1
+                    self.oldloc2 = self.loc  # refuse to strand belongings
+                    self.die()
+                    return
 
         #50
         n = word.n
