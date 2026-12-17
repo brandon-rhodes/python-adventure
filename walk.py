@@ -57,7 +57,7 @@ def main(argv):
         return r
 
     def choice(seq):
-        outputs.append(f'-> choice')
+        outputs.append(f'-> choice of {len(seq)}')
         return original_choice(seq)
 
     # Run the rest of the game.

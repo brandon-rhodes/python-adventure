@@ -8,9 +8,11 @@ class Move(object):
     """An entry in the travel table."""
 
     is_forced = False
-    verbs = []
     condition = None
     action = None
+
+    def __init__(self):
+        self.verbs = []
 
     def __repr__(self):
         verblist = [ verb.text for verb in self.verbs ]
@@ -31,8 +33,7 @@ class Move(object):
 
         if isinstance(self.action, Room):
             room = self.action
-            text = room.short_description or room.long_description[:20]
-            action = 'moves to %d %r' % (room.n, text.strip())
+            action = 'moves to %r' % room
         elif isinstance(self.action, Message):
             action = 'prints %r' % self.action.text
         else:
@@ -62,7 +63,11 @@ class Room(object):
         self.travel_table = []
 
     def __repr__(self):
-        return '<room {} at {}>'.format(self.n, hex(id(self)))
+        text = self.short_description or self.long_description
+        text = text.strip()
+        if '\n' in text:
+            text = text[:text.index('\n')] + '...'
+        return '<room {} {!r}>'.format(self.n, text)
 
     @property
     def is_forced(self):

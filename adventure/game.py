@@ -688,29 +688,16 @@ class Game(Data):
 
         self.oldloc2, self.oldloc = self.oldloc, self.loc
 
-        def matching_moves():
-            moves = iter(self.loc.travel_table)
-            for move in moves:
-                is_match = move.is_forced or (word in move.verbs)
-                if is_match:
-                    break
-            else:
-                return
-            yield move
-            for another in moves:
-                # TODO: this check never seems to matter; does it really
-                # reflect what happened in the FORTRAN?  Investigate.
-                too_similar = (
-                    another.action == move.action
-                    and another.condition == move.condition
-                )
-                if not too_similar:
-                    move = another
-                    yield move
+        has_matched_yet = False
 
-        for move in matching_moves():
+        for move in self.loc.travel_table:  #9
 
-            c = move.condition
+            if not has_matched_yet:
+                has_matched_yet = move.is_forced or (word in move.verbs)
+                if not has_matched_yet:
+                    continue
+
+            c = move.condition  #10
 
             if c[0] is None or c[0] == 'not_dwarf':
                 allowed = True

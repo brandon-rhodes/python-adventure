@@ -10,6 +10,10 @@ game = Game()
 load_advent_dat(game)
 game.start()
 
-room = game.rooms[5]
+#room = game.rooms[65]
+#room = game.rooms[66]
+room = game.rooms[80]
+
+print(f'Travel table for {room}:\n')
 for move in room.travel_table:
     print(move)

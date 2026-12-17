@@ -134,12 +134,34 @@ def section3(data, x, y, *verbs):
     PROP(3).
 
     """
-    last_travel = data._last_travel
-    if last_travel[0] == x and last_travel[1][0] == verbs[0]:
-        verbs = last_travel[1]  # same first verb implies use whole list
-    else:
-        data._last_travel = [x, verbs]
+    room = data.rooms[x]
+    condition, action = interpret_move_integer(data, y)
 
+    # Does this list of verbs simply continue the list of verbs on the
+    # previous line for the exact same `y`?  (This case seems to trigger
+    # only once, for room 80.)
+
+    is_match = False
+    if room.travel_table:
+        move = room.travel_table[-1]
+        if move.condition == condition and move.action == action:
+            is_match = True
+
+    if not is_match:
+        move = Move()
+        move.condition = condition
+        move.action = action
+        data.rooms[x].travel_table.append(move)
+
+    if verbs == (1,):
+        move.is_forced = True
+    else:
+        move.verbs.extend(
+            make_object(data.vocabulary, Word, verb_n)
+            for verb_n in verbs if verb_n < 100  # TODO; see below
+        )
+
+def interpret_move_integer(data, y):
     m, n = divmod(y, 1000)
     mh, mm = divmod(m, 100)
 
@@ -163,15 +185,7 @@ def section3(data, x, y, *verbs):
     else:
         action = make_object(data.messages, Message, n - 500)
 
-    move = Move()
-    if len(verbs) == 1 and verbs[0] == 1:
-        move.is_forced = True
-    else:
-        move.verbs = [ make_object(data.vocabulary, Word, verb_n)
-                       for verb_n in verbs if verb_n < 100 ] # skip bad "109"
-    move.condition = condition
-    move.action = action
-    data.rooms[x].travel_table.append(move)
+    return condition, action
 
 def section4(data, n, text, *etc):
     """Handle record from “Section 4: vocabulary”.
@@ -373,7 +387,6 @@ def section12(data, n, line):
 
 def parse(data, datafile):
     """Read the Adventure data file and return a ``Data`` object."""
-    data._last_travel = [0, [0]]  # x and verbs used by section 3
 
     while True:
         section_number = int(datafile.readline())
@@ -387,7 +400,6 @@ def parse(data, datafile):
                 break
             store(data, *fields)
 
-    del data._last_travel  # state used by section 3
     del data._object       # state used by section 5
 
     data.object_list = sorted(set(data.objects.values()), key=attrgetter('n'))
