@@ -896,7 +896,9 @@ class Game(Data):
                     return
                 self.finish_turn()
                 return
-        if len(self.inventory) >= 7:
+        # The liquid in the bottle takes no extra space, as in the original.
+        held = [ o for o in self.inventory if o not in (self.water, self.oil) ]
+        if len(held) >= 7:
             self.write_message(92)
             self.finish_turn()
             return
